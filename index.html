@@ -145,6 +145,166 @@ body{
   padding:24px 28px 60px;
 }
 
+/* ─── SCORECARD ─── */
+.scorecard{
+  background:var(--bg-mid);
+  border:1px solid var(--bg-border);
+  border-left:3px solid var(--gold);
+  border-radius:3px;
+  padding:20px 24px;
+  margin-bottom:18px;
+}
+.scorecard-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--bg-border);
+}
+.scorecard-title{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  color:var(--white);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.scorecard-tag{
+  font-family:'Inter',sans-serif;
+  font-size:9.5px;
+  font-style:italic;
+  color:var(--gold-light);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.scorecard-grid{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:32px;
+  align-items:start;
+}
+.radar-wrap{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+.radar-svg{
+  width:100%;
+  max-width:380px;
+  height:auto;
+}
+.radar-legend{
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  justify-content:center;
+  font-size:10.5px;
+  color:var(--text-mid);
+  letter-spacing:.05em;
+}
+.radar-legend-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.radar-legend-swatch{
+  width:18px;
+  height:3px;
+  border-radius:1px;
+}
+.radar-legend-val{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  color:var(--text);
+  margin-left:4px;
+}
+.score-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+.score-table th{
+  text-align:left;
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:10px;
+  color:var(--text-mid);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  padding:8px 10px;
+  border-bottom:1px solid var(--bg-border);
+}
+.score-table th.num{text-align:right}
+.score-table td{
+  padding:9px 10px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  vertical-align:middle;
+}
+.score-table tr:last-child td{border-bottom:none}
+.score-table tr.totals td{
+  border-top:1px solid var(--bg-border);
+  border-bottom:none;
+  padding-top:12px;
+  font-weight:600;
+}
+.score-fn-cell{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.score-fn-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+.score-fn-code{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:12px;
+  letter-spacing:.06em;
+}
+.score-fn-name{
+  color:var(--text-mid);
+  font-size:11px;
+  letter-spacing:.04em;
+}
+.score-num{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  font-size:13px;
+  text-align:right;
+}
+.score-num.empty{color:var(--text-muted);font-weight:400}
+.score-num.policy{color:var(--gold-light)}
+.score-num.practice{color:var(--amber-text)}
+.score-num.goal{color:var(--green-text)}
+.score-num.gap{color:var(--text-mid)}
+.score-num.gap.positive{color:var(--gap-pos)}
+.score-num.gap.zero{color:var(--gap-zero)}
+.score-bar-mini{
+  display:inline-block;
+  width:60px;
+  height:4px;
+  background:var(--bg-deep);
+  border-radius:2px;
+  margin-right:8px;
+  vertical-align:middle;
+  overflow:hidden;
+}
+.score-bar-mini-fill{
+  height:100%;
+  background:var(--gold);
+  transition:width .25s ease;
+}
+
+@media (max-width:1100px){
+  .scorecard-grid{grid-template-columns:1fr;gap:24px}
+}
+
 /* ─── DASHBOARD ─── */
 .dash{
   display:grid;
@@ -591,6 +751,38 @@ body{
 
 <main class="app-main">
 
+  <!-- ── EXECUTIVE SCORECARD ── -->
+  <section class="scorecard">
+    <div class="scorecard-header">
+      <div>
+        <div class="scorecard-title">Executive Scorecard</div>
+        <div class="scorecard-tag" style="margin-top:4px">Policy · Practice · Goal — Averaged by Function</div>
+      </div>
+      <div id="scorecard-totals" style="display:flex;gap:24px"></div>
+    </div>
+    <div class="scorecard-grid">
+      <div class="radar-wrap">
+        <svg class="radar-svg" id="radar" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="radar-legend" id="radar-legend"></div>
+      </div>
+      <div>
+        <table class="score-table" id="score-table">
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th class="num">Policy</th>
+              <th class="num">Practice</th>
+              <th class="num">Goal</th>
+              <th class="num">Gap</th>
+              <th class="num">Scored</th>
+            </tr>
+          </thead>
+          <tbody id="score-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section class="dash" id="dashboard"></section>
 
   <div class="control-bar">
@@ -673,6 +865,205 @@ function setField(sid, field, value){
 }
 
 const collapsed = {};
+
+// Color tokens for radar chart polygons
+const RADAR_COLORS = {
+  pol: {stroke:'#C9A961', fill:'rgba(201,169,97,0.18)', label:'Policy'},
+  pra: {stroke:'#F59E0B', fill:'rgba(245,158,11,0.18)', label:'Practice'},
+  gol: {stroke:'#22C55E', fill:'rgba(34,197,94,0.18)', label:'Goal'},
+};
+
+function computeFnAvgs(){
+  const data = loadData();
+  const result = {};
+  CSF.forEach(fn => {
+    let polSum=0, polN=0, praSum=0, praN=0, golSum=0, golN=0, total=0;
+    fn.categories.forEach(cat => {
+      cat.subcategories.forEach(([sid]) => {
+        total++;
+        const r = data[sid.replace(/\./g,'-')] || {};
+        if (r.pol) { polSum += parseInt(r.pol); polN++; }
+        if (r.pra) { praSum += parseInt(r.pra); praN++; }
+        if (r.gol) { golSum += parseInt(r.gol); golN++; }
+      });
+    });
+    result[fn.fn] = {
+      pol: polN ? polSum/polN : 0,
+      pra: praN ? praSum/praN : 0,
+      gol: golN ? golSum/golN : 0,
+      polN, praN, golN, total
+    };
+  });
+  return result;
+}
+
+function buildRadar(){
+  const avgs = computeFnAvgs();
+  const cx = 180, cy = 180, maxR = 130;
+  const axes = ['GV','ID','PR','DE','RS','RC'];
+
+  function pt(angleDeg, value, max=4){
+    const a = (angleDeg - 90) * Math.PI / 180;
+    const r = (value / max) * maxR;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  function polygonPts(field){
+    return axes.map((fn, i) => pt(i * 60, avgs[fn][field])).map(p => p.join(',')).join(' ');
+  }
+
+  // Grid rings (1, 2, 3, 4)
+  let gridRings = '';
+  [1,2,3,4].forEach(level => {
+    const pts = axes.map((_, i) => pt(i * 60, level)).map(p => p.join(',')).join(' ');
+    const isTarget = level === 3;
+    gridRings += `<polygon points="${pts}" fill="none"
+                  stroke="${isTarget ? 'rgba(201,169,97,0.25)' : 'rgba(255,255,255,0.07)'}"
+                  stroke-width="${isTarget ? 1 : 1}"
+                  stroke-dasharray="${isTarget ? '3,3' : 'none'}"/>`;
+  });
+
+  // Axis lines
+  let axisLines = '';
+  axes.forEach((_, i) => {
+    const [x, y] = pt(i * 60, 4);
+    axisLines += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"
+                  stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+  });
+
+  // Score level labels (1, 2, 3, 4) along the top axis
+  let levelLabels = '';
+  [1,2,3,4].forEach(level => {
+    const [x, y] = pt(0, level);
+    levelLabels += `<text x="${x + 4}" y="${y + 3}" fill="rgba(255,255,255,0.35)"
+                    font-size="9" font-family="JetBrains Mono">${level}</text>`;
+  });
+
+  // Function labels at axis ends
+  let fnLabels = '';
+  axes.forEach((fn, i) => {
+    const [x, y] = pt(i * 60, 4.5);
+    fnLabels += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+                 fill="${FN_COLORS[fn].accent}" font-size="13" font-weight="600"
+                 font-family="Oswald" letter-spacing="0.06em">${fn}</text>`;
+  });
+
+  // Three score polygons
+  const golPolygon = `<polygon points="${polygonPts('gol')}"
+                      fill="${RADAR_COLORS.gol.fill}"
+                      stroke="${RADAR_COLORS.gol.stroke}"
+                      stroke-width="2" stroke-linejoin="round"/>`;
+  const polPolygon = `<polygon points="${polygonPts('pol')}"
+                      fill="${RADAR_COLORS.pol.fill}"
+                      stroke="${RADAR_COLORS.pol.stroke}"
+                      stroke-width="2" stroke-linejoin="round"/>`;
+  const praPolygon = `<polygon points="${polygonPts('pra')}"
+                      fill="${RADAR_COLORS.pra.fill}"
+                      stroke="${RADAR_COLORS.pra.stroke}"
+                      stroke-width="2" stroke-linejoin="round"/>`;
+
+  // Practice points (small circles to make near-zero values visible)
+  let praPoints = '';
+  axes.forEach((fn, i) => {
+    const [x, y] = pt(i * 60, avgs[fn].pra);
+    praPoints += `<circle cx="${x}" cy="${y}" r="3.5" fill="${RADAR_COLORS.pra.stroke}"/>`;
+  });
+
+  document.getElementById('radar').innerHTML = `
+    ${gridRings}
+    ${axisLines}
+    ${levelLabels}
+    ${golPolygon}
+    ${polPolygon}
+    ${praPolygon}
+    ${praPoints}
+    ${fnLabels}
+  `;
+
+  // Build legend with portfolio averages
+  const totals = computeOverallTotals(avgs);
+  document.getElementById('radar-legend').innerHTML = `
+    <div class="radar-legend-item">
+      <div class="radar-legend-swatch" style="background:${RADAR_COLORS.pol.stroke}"></div>
+      Policy <span class="radar-legend-val">${totals.polAvg}</span>
+    </div>
+    <div class="radar-legend-item">
+      <div class="radar-legend-swatch" style="background:${RADAR_COLORS.pra.stroke}"></div>
+      Practice <span class="radar-legend-val">${totals.praAvg}</span>
+    </div>
+    <div class="radar-legend-item">
+      <div class="radar-legend-swatch" style="background:${RADAR_COLORS.gol.stroke}"></div>
+      Goal <span class="radar-legend-val">${totals.golAvg}</span>
+    </div>
+  `;
+}
+
+function computeOverallTotals(avgs){
+  let polSum=0, polCount=0, praSum=0, praCount=0, golSum=0, golCount=0, totalScored=0, totalControls=0;
+  Object.values(avgs).forEach(a => {
+    if (a.polN) { polSum += a.pol * a.polN; polCount += a.polN; }
+    if (a.praN) { praSum += a.pra * a.praN; praCount += a.praN; }
+    if (a.golN) { golSum += a.gol * a.golN; golCount += a.golN; }
+    totalScored += a.praN;
+    totalControls += a.total;
+  });
+  return {
+    polAvg: polCount ? (polSum/polCount).toFixed(2) : '—',
+    praAvg: praCount ? (praSum/praCount).toFixed(2) : '—',
+    golAvg: golCount ? (golSum/golCount).toFixed(2) : '—',
+    scored: totalScored,
+    total: totalControls
+  };
+}
+
+function buildScoreTable(){
+  const avgs = computeFnAvgs();
+  const tbody = document.getElementById('score-table-body');
+  let html = '';
+  CSF.forEach(fn => {
+    const a = avgs[fn.fn];
+    const fc = FN_COLORS[fn.fn];
+    const gap = (a.pra && a.gol) ? (a.gol - a.pra) : null;
+    const gapCls = gap === null ? 'empty' : gap > 0 ? 'positive' : gap < 0 ? 'negative' : 'zero';
+    const gapStr = gap === null ? '—' : (gap > 0 ? '+' : '') + gap.toFixed(2);
+    html += `
+      <tr>
+        <td>
+          <div class="score-fn-cell">
+            <div class="score-fn-dot" style="background:${fc.accent}"></div>
+            <span class="score-fn-code" style="color:${fc.text}">${fn.fn}</span>
+            <span class="score-fn-name">${fn.fn_name}</span>
+          </div>
+        </td>
+        <td class="score-num policy ${a.pol ? '' : 'empty'}">${a.pol ? a.pol.toFixed(2) : '—'}</td>
+        <td class="score-num practice ${a.pra ? '' : 'empty'}">${a.pra ? a.pra.toFixed(2) : '—'}</td>
+        <td class="score-num goal ${a.gol ? '' : 'empty'}">${a.gol ? a.gol.toFixed(2) : '—'}</td>
+        <td class="score-num gap ${gapCls}">${gapStr}</td>
+        <td class="score-num"><span style="color:var(--text-mid)">${a.praN}/${a.total}</span></td>
+      </tr>`;
+  });
+  // Totals row
+  const t = computeOverallTotals(avgs);
+  const overallGap = (t.praAvg !== '—' && t.golAvg !== '—') ? (parseFloat(t.golAvg) - parseFloat(t.praAvg)).toFixed(2) : '—';
+  const overallGapNum = parseFloat(overallGap);
+  const overallGapCls = isNaN(overallGapNum) ? 'empty' : overallGapNum > 0 ? 'positive' : 'zero';
+  const overallGapStr = isNaN(overallGapNum) ? '—' : (overallGapNum > 0 ? '+' : '') + overallGap;
+  html += `
+    <tr class="totals">
+      <td><span class="score-fn-code" style="color:var(--white)">Portfolio Average</span></td>
+      <td class="score-num policy ${t.polAvg === '—' ? 'empty' : ''}">${t.polAvg}</td>
+      <td class="score-num practice ${t.praAvg === '—' ? 'empty' : ''}">${t.praAvg}</td>
+      <td class="score-num goal ${t.golAvg === '—' ? 'empty' : ''}">${t.golAvg}</td>
+      <td class="score-num gap ${overallGapCls}">${overallGapStr}</td>
+      <td class="score-num"><span style="color:var(--text-mid)">${t.scored}/${t.total}</span></td>
+    </tr>`;
+  tbody.innerHTML = html;
+}
+
+function buildScorecard(){
+  buildRadar();
+  buildScoreTable();
+}
 
 function buildDash(){
   const dash = document.getElementById('dashboard');
@@ -833,6 +1224,7 @@ function onScoreChange(el){
   tmp.innerHTML = `<tr>${buildGapCell(r.pra, r.gol)}</tr>`;
   gapTd.replaceWith(tmp.querySelector('.gap-cell'));
   buildDash();
+  buildScorecard();
 }
 
 function onFieldChange(el){
@@ -958,10 +1350,12 @@ document.getElementById('reset-btn').onclick = () => {
     localStorage.removeItem(STORE_KEY);
     buildBody();
     buildDash();
+    buildScorecard();
   }
 };
 
 buildDash();
+buildScorecard();
 buildBody();
 </script>
 </body>
