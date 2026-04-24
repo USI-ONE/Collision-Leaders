@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collision Leaders — NIST CSF 2.0 Practice Attainment Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Midnight navy — extracted directly from CL crown logo (#0F1423 family) */
+  --bg-deep:#0A0F1E;
+  --bg:#0F1423;
+  --bg-mid:#161D30;
+  --bg-card:#1F273D;
+  --bg-border:#2A3550;
+  --bg-line:#3A4660;
+
+  /* Crown of Quality — champagne gold, single brand accent */
+  --gold:#C9A961;
+  --gold-light:#E8D29B;
+  --gold-bright:#D9B97A;
+  --gold-pale:rgba(201,169,97,0.14);
+  --gold-border:rgba(201,169,97,0.42);
+
+  --white:#FFFFFF;
+  --text:#E8EDF2;
+  --text-mid:#9AAEC1;
+  --text-dim:#6A8499;
+  --text-muted:#4D6478;
+
+  --tier1:#9AAEC1;
+  --tier2:#FCD34D;
+  --tier3:#86D69E;
+  --tier4:#7DD3DB;
+
+  --gap-pos:#FCA5A5;
+  --gap-zero:#86D69E;
+  --gap-neg:#9AAEC1;
+
+  --amber:#F59E0B;
+  --amber-text:#FCD34D;
+  --green:#22C55E;
+  --green-text:#86D69E;
+  --red:#EF4444;
+  --red-text:#FCA5A5;
+}
+
+html,body{
+  font-family:'Inter',-apple-system,sans-serif;
+  background:var(--bg-deep);
+  color:var(--text);
+  font-size:13px;
+  line-height:1.5;
+  min-height:100vh;
+  font-feature-settings:'cv11','ss01';
+}
+
+body{
+  background:
+    radial-gradient(ellipse 80% 50% at top, rgba(201,169,97,0.05), transparent 70%),
+    radial-gradient(ellipse 60% 40% at bottom right, rgba(91,127,168,0.04), transparent 70%),
+    var(--bg-deep);
+}
+
+/* ─── HEADER ─── */
+.app-header{
+  background:linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  border-bottom:1px solid var(--gold-border);
+  padding:22px 32px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  backdrop-filter:blur(8px);
+}
+.app-header::after{
+  content:'';
+  position:absolute;
+  left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--gold) 70%, transparent 100%);
+}
+.app-header-inner{
+  max-width:1700px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.brand-lockup{display:flex;align-items:center;gap:18px}
+.crown-mark{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  background-image:url(data:image/png;base64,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);
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center;
+}
+.brand-text{display:flex;flex-direction:column;gap:5px;border-left:1px solid var(--bg-border);padding-left:18px}
+.wordmark{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:24px;
+  color:var(--white);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  line-height:1;
+}
+.tagline{
+  font-family:'Inter',sans-serif;
+  font-size:9.5px;
+  font-weight:400;
+  color:var(--gold-light);
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  font-style:italic;
+}
+.doc-meta{text-align:right}
+.doc-title{
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:14px;
+  color:var(--text);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.doc-sub{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;
+  color:var(--gold);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-top:5px;
+  font-weight:600;
+}
+
+/* ─── MAIN ─── */
+.app-main{
+  max-width:1700px;
+  margin:0 auto;
+  padding:24px 28px 60px;
+}
+
+/* ─── DASHBOARD ─── */
+.dash{
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  gap:12px;
+  margin-bottom:22px;
+}
+.dash-card{
+  background:var(--bg-mid);
+  border:1px solid var(--bg-border);
+  border-left:3px solid var(--fn-color, var(--gold));
+  padding:13px 14px;
+  border-radius:3px;
+  transition:all .15s ease;
+}
+.dash-card:hover{
+  background:var(--bg-card);
+  transform:translateY(-1px);
+}
+.dash-card-fn{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--fn-color, var(--gold));
+  margin-bottom:3px;
+}
+.dash-card-name{
+  font-size:10px;
+  color:var(--text-dim);
+  letter-spacing:.05em;
+  margin-bottom:9px;
+}
+.dash-card-stats{
+  display:flex;
+  gap:14px;
+  align-items:baseline;
+}
+.dash-stat{display:flex;flex-direction:column}
+.dash-stat-val{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  font-size:17px;
+  color:var(--text);
+  line-height:1;
+}
+.dash-stat-lbl{
+  font-size:8.5px;
+  color:var(--text-muted);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin-top:3px;
+}
+.dash-progress{
+  margin-top:9px;
+  height:3px;
+  background:var(--bg-deep);
+  border-radius:2px;
+  overflow:hidden;
+}
+.dash-progress-fill{
+  height:100%;
+  background:var(--fn-color, var(--gold));
+  transition:width .3s ease;
+}
+
+/* ─── CONTROL BAR ─── */
+.control-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+  padding:14px 16px;
+  background:var(--bg-mid);
+  border:1px solid var(--bg-border);
+  border-radius:3px;
+}
+.search-box{
+  flex:1;
+  min-width:280px;
+  position:relative;
+}
+.search-box input{
+  width:100%;
+  padding:10px 14px 10px 38px;
+  background:var(--bg-deep);
+  border:1px solid var(--bg-border);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  border-radius:2px;
+  transition:all .15s ease;
+}
+.search-box input:focus{
+  outline:none;
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px var(--gold-pale);
+}
+.search-box::before{
+  content:'⌕';
+  position:absolute;
+  left:12px;top:50%;
+  transform:translateY(-50%);
+  color:var(--text-dim);
+  font-size:18px;
+}
+.fn-filters{display:flex;gap:6px;flex-wrap:wrap}
+.fn-btn{
+  padding:8px 14px;
+  background:var(--bg-deep);
+  border:1px solid var(--bg-border);
+  color:var(--text-mid);
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all .12s ease;
+}
+.fn-btn:hover{border-color:var(--gold);color:var(--text)}
+.fn-btn.active{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--bg-deep);
+}
+.action-btn{
+  padding:8px 14px;
+  background:transparent;
+  border:1px solid var(--bg-border);
+  color:var(--text-mid);
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all .12s ease;
+}
+.action-btn:hover{
+  border-color:var(--gold);
+  color:var(--gold-light);
+}
+.action-btn.primary{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--bg-deep);
+}
+.action-btn.primary:hover{
+  background:var(--gold-bright);
+  border-color:var(--gold-bright);
+  color:var(--bg-deep);
+}
+.action-btn.danger:hover{
+  border-color:var(--red);
+  color:var(--red-text);
+}
+
+/* ─── TABLE ─── */
+.csf-table{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--bg-mid);
+  border:1px solid var(--bg-border);
+  border-radius:3px;
+  overflow:hidden;
+}
+.csf-table th{
+  background:var(--bg-card);
+  padding:10px 12px;
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:11px;
+  color:var(--text-mid);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  text-align:left;
+  border-bottom:1px solid var(--bg-border);
+  white-space:nowrap;
+}
+
+/* Function header row */
+.fn-row{cursor:pointer;user-select:none}
+.fn-row td{padding:0;border:none}
+.fn-row-inner{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px 16px;
+  background:var(--fn-bg);
+  border-top:2px solid var(--bg-deep);
+  position:relative;
+}
+.fn-row-inner::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:4px;
+  background:var(--fn-accent);
+}
+.fn-toggle{
+  font-size:11px;
+  color:var(--white);
+  transition:transform .2s ease;
+  width:14px;
+}
+.fn-row.collapsed .fn-toggle{transform:rotate(-90deg)}
+.fn-code{
+  font-family:'Oswald',sans-serif;
+  font-weight:700;
+  font-size:18px;
+  color:var(--white);
+  letter-spacing:.06em;
+}
+.fn-name{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  color:var(--white);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.fn-desc{
+  font-size:11.5px;
+  color:rgba(255,255,255,0.8);
+  font-style:italic;
+  flex:1;
+}
+.fn-summary{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:rgba(255,255,255,0.85);
+  font-weight:600;
+  white-space:nowrap;
+  letter-spacing:.05em;
+}
+
+/* Category header row */
+.cat-row td{
+  padding:9px 16px 9px 24px;
+  background:var(--bg-card);
+  border-top:1px solid var(--bg-border);
+  font-family:'Oswald',sans-serif;
+  font-weight:500;
+  font-size:12px;
+  letter-spacing:.06em;
+  color:var(--text);
+  text-transform:uppercase;
+  border-left:3px solid var(--fn-accent);
+}
+.cat-row .cat-id{
+  color:var(--fn-text);
+  margin-right:8px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+}
+.cat-row .cat-count{
+  float:right;
+  font-size:9.5px;
+  color:var(--text-dim);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.05em;
+}
+
+/* Subcategory row */
+.sub-row td{
+  padding:10px 8px;
+  border-top:1px solid var(--bg-border);
+  vertical-align:top;
+  font-size:12px;
+}
+.sub-row:hover{background:rgba(201,169,97,0.04)}
+.sub-row td.col-id{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  color:var(--gold-light);
+  white-space:nowrap;
+  padding-left:24px;
+  font-size:11px;
+}
+.sub-row td.col-outcome{
+  color:var(--text);
+  line-height:1.45;
+  min-width:280px;
+  max-width:380px;
+}
+
+/* Score selectors */
+.score-cell{padding:6px 4px;min-width:88px}
+.score-wrap{display:flex;flex-direction:column;gap:3px}
+.score-select{
+  width:100%;
+  padding:5px 6px;
+  background:var(--bg-deep);
+  border:1px solid var(--bg-border);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:11px;
+  border-radius:2px;
+  cursor:pointer;
+}
+.score-select:focus{outline:none;border-color:var(--gold)}
+.score-select.has-value{border-left:2px solid var(--score-color, var(--gold))}
+.score-bar{
+  height:3px;
+  background:var(--bg-deep);
+  border-radius:2px;
+  overflow:hidden;
+}
+.score-bar-fill{
+  height:100%;
+  background:var(--score-color, var(--gold));
+  transition:width .25s ease;
+}
+
+/* Score column header indicators */
+.col-policy{border-left:2px solid var(--gold)}
+.col-practice{border-left:2px solid var(--amber)}
+.col-goal{border-left:2px solid var(--green-text)}
+
+/* Gap cell */
+.gap-cell{
+  text-align:center;
+  font-family:'JetBrains Mono',monospace;
+  font-weight:600;
+  font-size:12px;
+  padding:10px 4px;
+}
+.gap-positive{color:var(--gap-pos)}
+.gap-zero{color:var(--gap-zero)}
+.gap-negative{color:var(--gap-neg)}
+.gap-empty{color:var(--text-muted)}
+
+/* Inputs */
+.input-cell{padding:6px 4px;min-width:90px}
+.input-cell input,
+.input-cell select,
+.input-cell textarea{
+  width:100%;
+  padding:5px 7px;
+  background:var(--bg-deep);
+  border:1px solid var(--bg-border);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:11px;
+  border-radius:2px;
+}
+.input-cell input:focus,
+.input-cell select:focus,
+.input-cell textarea:focus{outline:none;border-color:var(--gold)}
+.input-cell textarea{
+  min-height:36px;
+  resize:vertical;
+}
+
+/* Status pills */
+.status-select.status-not-started{color:var(--text-dim)}
+.status-select.status-in-progress{color:var(--amber-text);border-left:2px solid var(--amber)}
+.status-select.status-blocked{color:var(--red-text);border-left:2px solid var(--red)}
+.status-select.status-complete{color:var(--green-text);border-left:2px solid var(--green)}
+
+/* Priority pills */
+.priority-select.prio-low{color:var(--text-dim)}
+.priority-select.prio-medium{color:var(--amber-text);border-left:2px solid var(--amber)}
+.priority-select.prio-high{color:var(--gold-light);border-left:2px solid var(--gold)}
+.priority-select.prio-critical{color:var(--red-text);border-left:2px solid var(--red)}
+
+.hidden{display:none !important}
+
+/* Footer */
+.app-footer{
+  margin-top:32px;
+  padding-top:20px;
+  border-top:1px solid var(--bg-border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:10.5px;
+  color:var(--text-dim);
+  letter-spacing:.06em;
+}
+.app-footer-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  color:var(--text-muted);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.app-footer-tag{
+  color:var(--gold-light);
+  font-style:italic;
+  letter-spacing:.16em;
+  font-size:9.5px;
+  text-transform:uppercase;
+}
+
+@media (max-width: 1400px){
+  .dash{grid-template-columns:repeat(3, 1fr)}
+  .csf-table{font-size:11px}
+  .col-outcome{max-width:260px !important}
+}
+@media (max-width: 900px){
+  .app-header-inner{flex-direction:column;align-items:flex-start;gap:12px}
+  .dash{grid-template-columns:repeat(2, 1fr)}
+  .doc-meta{text-align:left}
+  .brand-text{border-left:none;padding-left:0}
+}
+
+@media print{
+  body{background:white;color:black}
+  .app-header{position:static;background:white;border-bottom:2px solid var(--gold)}
+  .crown-mark{filter:invert(1)}
+  .wordmark,.doc-title{color:black}
+  .control-bar{display:none}
+  .csf-table{background:white;border:1px solid #ccc}
+  .sub-row td{border-color:#ccc;color:black}
+  .input-cell input,.input-cell select,.input-cell textarea,.score-select{
+    background:white;color:black;border:1px solid #999
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="brand-lockup">
+      <div class="crown-mark" aria-label="Collision Leaders crown"></div>
+      <div class="brand-text">
+        <div class="wordmark">Collision Leaders</div>
+        <div class="tagline">The Crown of Quality</div>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <div class="doc-title">NIST CSF 2.0 — Practice Attainment Worksheet</div>
+      <div class="doc-sub">106 Subcategories · Policy / Practice / Goal · Live Assessment</div>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <section class="dash" id="dashboard"></section>
+
+  <div class="control-bar">
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search by ID, outcome, category, or keyword..." autocomplete="off">
+    </div>
+    <div class="fn-filters" id="fn-filters">
+      <button class="fn-btn active" data-fn="ALL">All</button>
+      <button class="fn-btn" data-fn="GV">Govern</button>
+      <button class="fn-btn" data-fn="ID">Identify</button>
+      <button class="fn-btn" data-fn="PR">Protect</button>
+      <button class="fn-btn" data-fn="DE">Detect</button>
+      <button class="fn-btn" data-fn="RS">Respond</button>
+      <button class="fn-btn" data-fn="RC">Recover</button>
+    </div>
+    <button class="action-btn" id="collapse-btn">Collapse All</button>
+    <button class="action-btn primary" id="export-btn">Export CSV</button>
+    <button class="action-btn danger" id="reset-btn">Reset</button>
+  </div>
+
+  <table class="csf-table">
+    <thead>
+      <tr>
+        <th style="min-width:90px">Subcategory</th>
+        <th>Outcome</th>
+        <th class="col-policy" style="min-width:108px" title="Documented in formal written policy?">Policy</th>
+        <th class="col-practice" style="min-width:108px" title="Actually implemented and practiced?">Practice</th>
+        <th class="col-goal" style="min-width:108px" title="Target tier?">Goal</th>
+        <th style="min-width:48px;text-align:center" title="Goal − Practice">Gap</th>
+        <th style="min-width:96px">Priority</th>
+        <th style="min-width:120px">Owner</th>
+        <th style="min-width:120px">Status</th>
+        <th style="min-width:200px">Notes</th>
+      </tr>
+    </thead>
+    <tbody id="csf-body"></tbody>
+  </table>
+
+  <footer class="app-footer">
+    <div>Collision Leaders · NIST Cybersecurity Framework 2.0 · Practice Attainment Assessment</div>
+    <div class="app-footer-tag">The Crown of Quality</div>
+    <div class="app-footer-meta">Universal Systems Inc. · CIO Office</div>
+  </footer>
+
+</main>
+
+<script>
+const CSF = [{"fn": "GV", "fn_name": "GOVERN", "desc": "Establish, communicate, and monitor the organization's cybersecurity risk management strategy, expectations, and policy.", "categories": [{"id": "GV.OC", "name": "Organizational Context", "subcategories": [["GV.OC-01", "The organizational mission is understood and informs cybersecurity risk management."], ["GV.OC-02", "Internal and external stakeholders are understood, and their needs and expectations regarding cybersecurity risk management are understood and considered."], ["GV.OC-03", "Legal, regulatory, and contractual requirements regarding cybersecurity, including privacy and civil liberties obligations, are understood and managed."], ["GV.OC-04", "Critical objectives, capabilities, and services that external stakeholders depend on or expect from the organization are understood and communicated."], ["GV.OC-05", "Outcomes, capabilities, and services that the organization depends on are understood and communicated."]]}, {"id": "GV.RM", "name": "Risk Management Strategy", "subcategories": [["GV.RM-01", "Risk management objectives are established and agreed to by organizational stakeholders."], ["GV.RM-02", "Risk appetite and risk tolerance statements are established, communicated, and maintained."], ["GV.RM-03", "Cybersecurity risk management activities and outcomes are included in enterprise risk management processes."], ["GV.RM-04", "Strategic direction that describes appropriate risk response options is established and communicated."], ["GV.RM-05", "Lines of communication across the organization are established for cybersecurity risks, including risks from suppliers and other third parties."], ["GV.RM-06", "A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated."], ["GV.RM-07", "Strategic opportunities (i.e., positive risks) are characterized and are included in organizational cybersecurity risk discussions."]]}, {"id": "GV.RR", "name": "Roles, Responsibilities, and Authorities", "subcategories": [["GV.RR-01", "Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving."], ["GV.RR-02", "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced."], ["GV.RR-03", "Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles, responsibilities, and policies."], ["GV.RR-04", "Cybersecurity is included in human resources practices."]]}, {"id": "GV.PO", "name": "Policy", "subcategories": [["GV.PO-01", "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced."], ["GV.PO-02", "Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to reflect changes in requirements, threats, technology, and organizational mission."]]}, {"id": "GV.OV", "name": "Oversight", "subcategories": [["GV.OV-01", "Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy and direction."], ["GV.OV-02", "The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of organizational requirements and risks."], ["GV.OV-03", "Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments needed."]]}, {"id": "GV.SC", "name": "Cybersecurity Supply Chain Risk Management", "subcategories": [["GV.SC-01", "A cybersecurity supply chain risk management program, strategy, objectives, policies, and processes are established and agreed to by organizational stakeholders."], ["GV.SC-02", "Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and externally."], ["GV.SC-03", "Cybersecurity supply chain risk management is integrated into cybersecurity and enterprise risk management, risk assessment, and improvement processes."], ["GV.SC-04", "Suppliers are known and prioritized by criticality."], ["GV.SC-05", "Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties."], ["GV.SC-06", "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships."], ["GV.SC-07", "The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship."], ["GV.SC-08", "Relevant suppliers and other third parties are included in incident planning, response, and recovery activities."], ["GV.SC-09", "Supply chain security practices are integrated into cybersecurity and enterprise risk management programs, and their performance is monitored throughout the technology product and service life cycle."], ["GV.SC-10", "Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement."]]}]}, {"fn": "ID", "fn_name": "IDENTIFY", "desc": "Help determine the current cybersecurity risk to the organization.", "categories": [{"id": "ID.AM", "name": "Asset Management", "subcategories": [["ID.AM-01", "Inventories of hardware managed by the organization are maintained."], ["ID.AM-02", "Inventories of software, services, and systems managed by the organization are maintained."], ["ID.AM-03", "Representations of the organization's authorized network communication and internal and external network data flows are maintained."], ["ID.AM-04", "Inventories of services provided by suppliers are maintained."], ["ID.AM-05", "Assets are prioritized based on classification, criticality, resources, and impact on the mission."], ["ID.AM-07", "Inventories of data and corresponding metadata for designated data types are maintained."], ["ID.AM-08", "Systems, hardware, software, services, and data are managed throughout their life cycles."]]}, {"id": "ID.RA", "name": "Risk Assessment", "subcategories": [["ID.RA-01", "Vulnerabilities in assets are identified, validated, and recorded."], ["ID.RA-02", "Cyber threat intelligence is received from information sharing forums and sources."], ["ID.RA-03", "Internal and external threats to the organization are identified and recorded."], ["ID.RA-04", "Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded."], ["ID.RA-05", "Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization."], ["ID.RA-06", "Risk responses are chosen, prioritized, planned, tracked, and communicated."], ["ID.RA-07", "Changes and exceptions are managed, assessed for risk impact, recorded, and tracked."], ["ID.RA-08", "Processes for receiving, analyzing, and responding to vulnerability disclosures are established."], ["ID.RA-09", "The authenticity and integrity of hardware and software are assessed prior to acquisition and use."], ["ID.RA-10", "Critical suppliers are assessed prior to acquisition."]]}, {"id": "ID.IM", "name": "Improvement", "subcategories": [["ID.IM-01", "Improvements are identified from evaluations."], ["ID.IM-02", "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties."], ["ID.IM-03", "Improvements are identified from execution of operational processes, procedures, and activities."], ["ID.IM-04", "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved."]]}]}, {"fn": "PR", "fn_name": "PROTECT", "desc": "Use safeguards to prevent or reduce cybersecurity risk.", "categories": [{"id": "PR.AA", "name": "Identity Management, Authentication, and Access Control", "subcategories": [["PR.AA-01", "Identities and credentials for authorized users, services, and hardware are managed by the organization."], ["PR.AA-02", "Identities are proofed and bound to credentials based on the context of interactions."], ["PR.AA-03", "Users, services, and hardware are authenticated."], ["PR.AA-04", "Identity assertions are protected, conveyed, and verified."], ["PR.AA-05", "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties."], ["PR.AA-06", "Physical access to assets is managed, monitored, and enforced commensurate with risk."]]}, {"id": "PR.AT", "name": "Awareness and Training", "subcategories": [["PR.AT-01", "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind."], ["PR.AT-02", "Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind."]]}, {"id": "PR.DS", "name": "Data Security", "subcategories": [["PR.DS-01", "The confidentiality, integrity, and availability of data-at-rest are protected."], ["PR.DS-02", "The confidentiality, integrity, and availability of data-in-transit are protected."], ["PR.DS-10", "The confidentiality, integrity, and availability of data-in-use are protected."], ["PR.DS-11", "Backups of data are created, protected, maintained, and tested."]]}, {"id": "PR.PS", "name": "Platform Security", "subcategories": [["PR.PS-01", "Configuration management practices are established and applied."], ["PR.PS-02", "Software is maintained, replaced, and removed commensurate with risk."], ["PR.PS-03", "Hardware is maintained, replaced, and removed commensurate with risk."], ["PR.PS-04", "Log records are generated and made available for continuous monitoring."], ["PR.PS-05", "Installation and execution of unauthorized software are prevented."], ["PR.PS-06", "Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle."]]}, {"id": "PR.IR", "name": "Technology Infrastructure Resilience", "subcategories": [["PR.IR-01", "Networks and environments are protected from unauthorized logical access and usage."], ["PR.IR-02", "The organization's technology assets are protected from environmental threats."], ["PR.IR-03", "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations."], ["PR.IR-04", "Adequate resource capacity to ensure availability is maintained."]]}]}, {"fn": "DE", "fn_name": "DETECT", "desc": "Find and analyze possible cybersecurity attacks and compromises.", "categories": [{"id": "DE.CM", "name": "Continuous Monitoring", "subcategories": [["DE.CM-01", "Networks and network services are monitored to find potentially adverse events."], ["DE.CM-02", "The physical environment is monitored to find potentially adverse events."], ["DE.CM-03", "Personnel activity and technology usage are monitored to find potentially adverse events."], ["DE.CM-06", "External service provider activities and services are monitored to find potentially adverse events."], ["DE.CM-09", "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events."]]}, {"id": "DE.AE", "name": "Adverse Event Analysis", "subcategories": [["DE.AE-02", "Potentially adverse events are analyzed to better understand associated activities."], ["DE.AE-03", "Information is correlated from multiple sources."], ["DE.AE-04", "The estimated impact and scope of adverse events are understood."], ["DE.AE-06", "Information on adverse events is provided to authorized staff and tools."], ["DE.AE-07", "Cyber threat intelligence and other contextual information are integrated into the analysis."], ["DE.AE-08", "Incidents are declared when adverse events meet the defined incident criteria."]]}]}, {"fn": "RS", "fn_name": "RESPOND", "desc": "Take action regarding a detected cybersecurity incident.", "categories": [{"id": "RS.MA", "name": "Incident Management", "subcategories": [["RS.MA-01", "The incident response plan is executed in coordination with relevant third parties once an incident is declared."], ["RS.MA-02", "Incident reports are triaged and validated."], ["RS.MA-03", "Incidents are categorized and prioritized."], ["RS.MA-04", "Incidents are escalated or elevated as needed."], ["RS.MA-05", "The criteria for initiating incident recovery are applied."]]}, {"id": "RS.AN", "name": "Incident Analysis", "subcategories": [["RS.AN-03", "Analysis is performed to establish what has taken place during an incident and the root cause of the incident."], ["RS.AN-06", "Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved."], ["RS.AN-07", "Incident data and metadata are collected, and their integrity and provenance are preserved."], ["RS.AN-08", "An incident's magnitude is estimated and validated."]]}, {"id": "RS.CO", "name": "Incident Response Reporting and Communication", "subcategories": [["RS.CO-02", "Internal and external stakeholders are notified of incidents."], ["RS.CO-03", "Information is shared with designated internal and external stakeholders."]]}, {"id": "RS.MI", "name": "Incident Mitigation", "subcategories": [["RS.MI-01", "Incidents are contained."], ["RS.MI-02", "Incidents are eradicated."]]}]}, {"fn": "RC", "fn_name": "RECOVER", "desc": "Restore assets and operations affected by a cybersecurity incident.", "categories": [{"id": "RC.RP", "name": "Incident Recovery Plan Execution", "subcategories": [["RC.RP-01", "The recovery portion of the incident response plan is executed once initiated from the incident response process."], ["RC.RP-02", "Recovery actions are selected, scoped, prioritized, and performed."], ["RC.RP-03", "The integrity of backups and other restoration assets is verified before using them for restoration."], ["RC.RP-04", "Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms."], ["RC.RP-05", "The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed."], ["RC.RP-06", "The end of incident recovery is declared based on criteria, and incident-related documentation is completed."]]}, {"id": "RC.CO", "name": "Incident Recovery Communication", "subcategories": [["RC.CO-03", "Recovery activities and progress in restoring normal operations are communicated to designated internal and external stakeholders."], ["RC.CO-04", "Public updates on incident recovery are shared using approved methods and messaging."]]}]}];
+
+const FN_COLORS = {
+  GV: {accent:'#B89B5E', bg:'linear-gradient(90deg, #2A210E 0%, #161D30 60%)', text:'#E8D29B'},
+  ID: {accent:'#5B7FA8', bg:'linear-gradient(90deg, #0E1828 0%, #161D30 60%)', text:'#A6BFDD'},
+  PR: {accent:'#6F9DA8', bg:'linear-gradient(90deg, #0E2024 0%, #161D30 60%)', text:'#B0CFD6'},
+  DE: {accent:'#A89060', bg:'linear-gradient(90deg, #221E10 0%, #161D30 60%)', text:'#D8C490'},
+  RS: {accent:'#B85A5A', bg:'linear-gradient(90deg, #281414 0%, #161D30 60%)', text:'#E69E9E'},
+  RC: {accent:'#7AA088', bg:'linear-gradient(90deg, #142420 0%, #161D30 60%)', text:'#B6D2BF'},
+};
+
+const TIER_LABELS = ['','Partial','Risk Informed','Repeatable','Adaptive'];
+const TIER_COLORS = ['','#9AAEC1','#FCD34D','#86D69E','#7DD3DB'];
+const PRIORITY_LABELS = ['','Low','Medium','High','Critical'];
+const STATUS_OPTIONS = ['','Not Started','In Progress','Blocked','Complete'];
+
+const STORE_KEY = 'cl_csf20_v1';
+
+function loadData(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveData(d){ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }
+function getRow(sid){ return loadData()[sid.replace(/\./g,'-')] || {}; }
+function setField(sid, field, value){
+  const d = loadData();
+  const safe = sid.replace(/\./g,'-');
+  if (!d[safe]) d[safe] = {};
+  if (value === '' || value == null) delete d[safe][field];
+  else d[safe][field] = value;
+  if (Object.keys(d[safe]).length === 0) delete d[safe];
+  saveData(d);
+}
+
+const collapsed = {};
+
+function buildDash(){
+  const dash = document.getElementById('dashboard');
+  const data = loadData();
+  let html = '';
+  CSF.forEach(fn => {
+    const fc = FN_COLORS[fn.fn];
+    let scored = 0, totalPra = 0, total = 0;
+    fn.categories.forEach(cat => {
+      cat.subcategories.forEach(([sid]) => {
+        total++;
+        const r = data[sid.replace(/\./g,'-')] || {};
+        if (r.pra) { scored++; totalPra += parseInt(r.pra); }
+      });
+    });
+    const avgPra = scored ? (totalPra / scored).toFixed(1) : '—';
+    const pct = total ? Math.round((scored/total)*100) : 0;
+    html += `
+      <div class="dash-card" style="--fn-color:${fc.accent}">
+        <div class="dash-card-fn">${fn.fn} · ${fn.fn_name}</div>
+        <div class="dash-card-name">${fn.categories.length} Categories · ${total} Outcomes</div>
+        <div class="dash-card-stats">
+          <div class="dash-stat">
+            <div class="dash-stat-val">${avgPra}</div>
+            <div class="dash-stat-lbl">Avg Practice</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-val">${scored}/${total}</div>
+            <div class="dash-stat-lbl">Scored</div>
+          </div>
+        </div>
+        <div class="dash-progress"><div class="dash-progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  });
+  dash.innerHTML = html;
+}
+
+function tierLabel(n){ return TIER_LABELS[n]||''; }
+function tierColor(n){ return TIER_COLORS[n]||'#9AAEC1'; }
+
+function buildScoreCell(sid, type, currentVal){
+  let opts = '<option value="">—</option>';
+  for (let i=1; i<=4; i++){
+    const sel = currentVal == i ? 'selected' : '';
+    opts += `<option value="${i}" ${sel}>${i} · ${TIER_LABELS[i]}</option>`;
+  }
+  const hasVal = currentVal ? 'has-value' : '';
+  const color = currentVal ? tierColor(currentVal) : 'transparent';
+  const pct = currentVal ? (currentVal/4)*100 : 0;
+  return `
+    <div class="score-wrap">
+      <select class="score-select ${hasVal}" data-sid="${sid}" data-field="${type}"
+              style="--score-color:${color}" onchange="onScoreChange(this)">${opts}</select>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%;--score-color:${color}"></div></div>
+    </div>`;
+}
+
+function buildGapCell(pra, gol){
+  if (!pra || !gol) return '<td class="gap-cell gap-empty">—</td>';
+  const gap = parseInt(gol) - parseInt(pra);
+  let cls = 'gap-zero';
+  if (gap > 0) cls = 'gap-positive';
+  else if (gap < 0) cls = 'gap-negative';
+  const sign = gap > 0 ? '+' : '';
+  return `<td class="gap-cell ${cls}">${sign}${gap}</td>`;
+}
+
+function buildBody(){
+  const tbody = document.getElementById('csf-body');
+  let html = '';
+  CSF.forEach(fn => {
+    const fc = FN_COLORS[fn.fn];
+    const isCol = !!collapsed[fn.fn];
+    const totalSubs = fn.categories.reduce((s,c)=>s+c.subcategories.length, 0);
+
+    html += `
+      <tr class="fn-row ${isCol?'collapsed':''}" data-fn="${fn.fn}" onclick="toggleFn('${fn.fn}')">
+        <td colspan="10">
+          <div class="fn-row-inner" style="background:${fc.bg};--fn-accent:${fc.accent}">
+            <span class="fn-toggle">▼</span>
+            <span class="fn-code">${fn.fn}</span>
+            <span class="fn-name">${fn.fn_name}</span>
+            <span class="fn-desc">${fn.desc}</span>
+            <span class="fn-summary">${fn.categories.length} CAT · ${totalSubs} OUTCOMES</span>
+          </div>
+        </td>
+      </tr>`;
+
+    fn.categories.forEach(cat => {
+      html += `
+        <tr class="cat-row child-of-${fn.fn}" style="--fn-accent:${fc.accent};--fn-text:${fc.text};${isCol?'display:none;':''}">
+          <td colspan="10">
+            <span class="cat-id">${cat.id}</span>${cat.name}
+            <span class="cat-count">${cat.subcategories.length} OUTCOMES</span>
+          </td>
+        </tr>`;
+
+      cat.subcategories.forEach(([sid, desc]) => {
+        const r = getRow(sid);
+        const prio = parseInt(r.prio) || 0;
+        const prioCls = prio === 1 ? 'prio-low' : prio === 2 ? 'prio-medium' : prio === 3 ? 'prio-high' : prio === 4 ? 'prio-critical' : '';
+        const stsCls = (r.sts||'').toLowerCase().replace(/\s/g,'-');
+
+        html += `
+          <tr class="sub-row child-of-${fn.fn}" data-sid="${sid}" data-fn="${fn.fn}" data-cat="${cat.id}"
+              data-search="${(sid+' '+desc+' '+cat.name+' '+fn.fn_name).toLowerCase()}"
+              ${isCol?'style="display:none;"':''}>
+            <td class="col-id">${sid}</td>
+            <td class="col-outcome">${desc}</td>
+            <td class="score-cell">${buildScoreCell(sid, 'pol', r.pol)}</td>
+            <td class="score-cell">${buildScoreCell(sid, 'pra', r.pra)}</td>
+            <td class="score-cell">${buildScoreCell(sid, 'gol', r.gol)}</td>
+            ${buildGapCell(r.pra, r.gol)}
+            <td class="input-cell">
+              <select class="priority-select ${prioCls}" data-sid="${sid}" data-field="prio" onchange="onFieldChange(this)">
+                <option value="">—</option>
+                <option value="1" ${prio==1?'selected':''}>Low</option>
+                <option value="2" ${prio==2?'selected':''}>Medium</option>
+                <option value="3" ${prio==3?'selected':''}>High</option>
+                <option value="4" ${prio==4?'selected':''}>Critical</option>
+              </select>
+            </td>
+            <td class="input-cell">
+              <input type="text" data-sid="${sid}" data-field="own" value="${r.own||''}" placeholder="Owner" oninput="onFieldChange(this)">
+            </td>
+            <td class="input-cell">
+              <select class="status-select status-${stsCls}" data-sid="${sid}" data-field="sts" onchange="onFieldChange(this)">
+                ${STATUS_OPTIONS.map(o => `<option value="${o}" ${o===(r.sts||'')?'selected':''}>${o||'—'}</option>`).join('')}
+              </select>
+            </td>
+            <td class="input-cell">
+              <textarea data-sid="${sid}" data-field="nts" placeholder="Evidence, gaps, next steps..." oninput="onFieldChange(this)">${r.nts||''}</textarea>
+            </td>
+          </tr>`;
+      });
+    });
+  });
+  tbody.innerHTML = html;
+}
+
+function onScoreChange(el){
+  const sid = el.dataset.sid;
+  const field = el.dataset.field;
+  const val = el.value;
+  setField(sid, field, val);
+  el.classList.toggle('has-value', !!val);
+  const color = val ? tierColor(val) : 'transparent';
+  el.style.setProperty('--score-color', color);
+  const bar = el.parentElement.querySelector('.score-bar-fill');
+  if (bar){
+    bar.style.width = (val ? (val/4)*100 : 0) + '%';
+    bar.style.setProperty('--score-color', color);
+  }
+  const tr = el.closest('tr');
+  const r = getRow(sid);
+  const gapTd = tr.querySelector('.gap-cell');
+  const tmp = document.createElement('tbody');
+  tmp.innerHTML = `<tr>${buildGapCell(r.pra, r.gol)}</tr>`;
+  gapTd.replaceWith(tmp.querySelector('.gap-cell'));
+  buildDash();
+}
+
+function onFieldChange(el){
+  const sid = el.dataset.sid;
+  const field = el.dataset.field;
+  const val = el.value;
+  setField(sid, field, val);
+  if (field === 'sts'){
+    el.className = 'status-select status-' + (val||'').toLowerCase().replace(/\s/g,'-');
+  } else if (field === 'prio'){
+    const v = parseInt(val);
+    const cls = v===1?'prio-low':v===2?'prio-medium':v===3?'prio-high':v===4?'prio-critical':'';
+    el.className = 'priority-select ' + cls;
+  }
+}
+
+function toggleFn(fn){
+  collapsed[fn] = !collapsed[fn];
+  document.querySelectorAll('.child-of-'+fn).forEach(el => {
+    el.style.display = collapsed[fn] ? 'none' : '';
+  });
+  document.querySelector(`.fn-row[data-fn="${fn}"]`).classList.toggle('collapsed', collapsed[fn]);
+  applyFilters();
+}
+
+let allCollapsed = false;
+document.getElementById('collapse-btn').onclick = () => {
+  allCollapsed = !allCollapsed;
+  CSF.forEach(fn => {
+    collapsed[fn.fn] = allCollapsed;
+    const fnRow = document.querySelector(`.fn-row[data-fn="${fn.fn}"]`);
+    if (fnRow) fnRow.classList.toggle('collapsed', allCollapsed);
+    document.querySelectorAll('.child-of-'+fn.fn).forEach(el => {
+      el.style.display = allCollapsed ? 'none' : '';
+    });
+  });
+  document.getElementById('collapse-btn').textContent = allCollapsed ? 'Expand All' : 'Collapse All';
+  if (!allCollapsed) applyFilters();
+};
+
+let activeFn = 'ALL';
+let activeSearch = '';
+
+document.getElementById('search').oninput = (e) => {
+  activeSearch = e.target.value.toLowerCase().trim();
+  applyFilters();
+};
+
+document.querySelectorAll('.fn-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.fn-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFn = btn.dataset.fn;
+    applyFilters();
+  };
+});
+
+function applyFilters(){
+  CSF.forEach(fn => {
+    const fnRow = document.querySelector(`.fn-row[data-fn="${fn.fn}"]`);
+    const fnMatchesFilter = (activeFn === 'ALL' || activeFn === fn.fn);
+    const isCol = !!collapsed[fn.fn];
+
+    document.querySelectorAll(`.sub-row[data-fn="${fn.fn}"]`).forEach(row => {
+      const matchesSearch = !activeSearch || row.dataset.search.includes(activeSearch);
+      const visible = matchesSearch && fnMatchesFilter && !isCol;
+      row.style.display = visible ? '' : 'none';
+    });
+
+    document.querySelectorAll(`.cat-row.child-of-${fn.fn}`).forEach(catRow => {
+      const catId = catRow.querySelector('.cat-id').textContent.trim();
+      const catHasMatch = Array.from(document.querySelectorAll(`.sub-row[data-cat="${catId}"]`))
+        .some(r => {
+          const matchesSearch = !activeSearch || r.dataset.search.includes(activeSearch);
+          return matchesSearch && fnMatchesFilter;
+        });
+      catRow.style.display = (fnMatchesFilter && !isCol && catHasMatch) ? '' : 'none';
+    });
+
+    if (fnRow) fnRow.style.display = fnMatchesFilter ? '' : 'none';
+  });
+}
+
+document.getElementById('export-btn').onclick = () => {
+  const rows = [['Subcategory','Function','Category','Outcome',
+                 'Policy Score','Policy Tier','Practice Score','Practice Tier',
+                 'Goal Score','Goal Tier','Gap','Priority','Owner','Status','Notes']];
+  CSF.forEach(fn => {
+    fn.categories.forEach(cat => {
+      cat.subcategories.forEach(([sid, desc]) => {
+        const r = getRow(sid);
+        const pol = parseInt(r.pol)||0;
+        const pra = parseInt(r.pra)||0;
+        const gol = parseInt(r.gol)||0;
+        const gap = (pra && gol) ? (gol - pra) : '';
+        const prio = parseInt(r.prio)||0;
+        rows.push([
+          sid, fn.fn_name, cat.name,
+          '"'+desc.replace(/"/g,'""')+'"',
+          pol||'', TIER_LABELS[pol]||'',
+          pra||'', TIER_LABELS[pra]||'',
+          gol||'', TIER_LABELS[gol]||'',
+          gap === '' ? '' : (gap > 0 ? '+'+gap : gap),
+          PRIORITY_LABELS[prio]||'',
+          r.own||'', r.sts||'',
+          '"'+(r.nts||'').replace(/"/g,'""').replace(/\n/g,' ')+'"'
+        ]);
+      });
+    });
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'CollisionLeaders_NIST_CSF20_Assessment_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+document.getElementById('reset-btn').onclick = () => {
+  if (confirm('Reset all assessment data? This cannot be undone.')){
+    localStorage.removeItem(STORE_KEY);
+    buildBody();
+    buildDash();
+  }
+};
+
+buildDash();
+buildBody();
+</script>
+</body>
+</html>
